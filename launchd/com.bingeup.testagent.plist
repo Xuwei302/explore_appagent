@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  macOS LaunchAgent:让网关在 Mac mini 上常驻、开机自启、崩溃自动重拉。
+
+  安装:
+    1. 按需修改下面的路径(python3 路径、项目路径)。
+    2. cp launchd/com.bingeup.testagent.plist ~/Library/LaunchAgents/
+    3. launchctl load ~/Library/LaunchAgents/com.bingeup.testagent.plist
+    4. launchctl start com.bingeup.testagent
+  卸载:
+    launchctl unload ~/Library/LaunchAgents/com.bingeup.testagent.plist
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.bingeup.testagent</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/bin/python3</string>
+        <string>/Users/bingeup/PycharmProjects/explore_appagent/main.py</string>
+        <string>serve</string>
+    </array>
+
+    <key>WorkingDirectory</key>
+    <string>/Users/bingeup/PycharmProjects/explore_appagent</string>
+
+    <key>RunAtLoad</key>
+    <true/>
+
+    <key>KeepAlive</key>
+    <true/>
+
+    <key>StandardOutPath</key>
+    <string>/Users/bingeup/PycharmProjects/explore_appagent/reports/agent.out.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/bingeup/PycharmProjects/explore_appagent/reports/agent.err.log</string>
+</dict>
+</plist>

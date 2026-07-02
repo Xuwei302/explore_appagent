@@ -1,0 +1,21 @@
+# 核心运行(demo / 现成脚本路径)只需要 pytest;其余为按需启用。
+
+# 执行层:Pytest + HTML 报告
+pytest==8.3.4
+pytest-html==4.2.0
+
+# --- 以下为接入真实能力时按需安装 ---
+
+# 配置文件(YAML)。不装则用内置默认配置。
+PyYAML==6.0.2
+
+# 飞书长连接 + 消息收发(serve 模式)
+lark-oapi==1.4.15
+
+# Appium 真机驱动(接入设备时)
+Appium-Python-Client==4.5.0
+selenium==4.27.1
+
+# 数据库校验(接入测试库时)。MySQL 用 PyMySQL;Postgres 改用 psycopg2-binary
+SQLAlchemy==2.0.36
+PyMySQL==1.1.1

@@ -1,0 +1,13 @@
+# 本地配置(含凭证)不入库
+config/config.yaml
+
+# 运行产物
+reports/
+artifacts/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/

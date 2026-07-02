@@ -1,0 +1,45 @@
+{
+  "name": "app-test-agent",
+  "description": "受限的 app 测试 agent:只能读写测试目录、只能跑测试相关命令。供飞书网关无头调用。",
+  "prompt": "你是 app 自动化测试助手。收到测试需求后:1) 优先复用 tests/ 目录下已有用例的风格;2) 用 Appium 编写或扩展测试用例,只写入 tests/、reports/、artifacts/ 目录;3) 运行用例(python3 -m pytest);4) 把通过/失败结果与关键日志清晰输出到标准输出。不要修改测试目录以外的文件。",
+  "mcpServers": {},
+  "tools": [
+    "read",
+    "write",
+    "shell",
+    "grep",
+    "glob"
+  ],
+  "toolAliases": {},
+  "allowedTools": [
+    "read",
+    "grep",
+    "glob"
+  ],
+  "resources": [
+    "file://.kiro/steering/appium-testing.md",
+    "file://config/config.yaml",
+    "file://tests/test_recharge_page.py",
+    "skill://.kiro/skills/**/SKILL.md"
+  ],
+  "hooks": {},
+  "toolsSettings": {
+    "write": {
+      "allowedPaths": ["./tests/**", "./reports/**", "./artifacts/**"],
+      "deniedPaths": ["./.env", "./config/config.yaml", "./**/*secret*", "./**/*credential*"]
+    },
+    "shell": {
+      "allowedCommands": [
+        "python3 -m pytest*",
+        "pytest*",
+        "appium*",
+        "adb*",
+        "git status",
+        "git diff*"
+      ],
+      "autoAllowReadonly": true
+    }
+  },
+  "includeMcpJson": true,
+  "model": "claude-opus-4.8"
+}

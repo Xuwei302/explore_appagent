@@ -1,0 +1,24 @@
+{
+  "name": "app-test-agent",
+  "description": "受限的 app 测试 agent:只能读写测试目录、只能跑测试相关命令。供飞书网关无头调用,杜绝被一句话拿去执行任意操作。",
+  "tools": ["read", "write", "shell", "code", "glob", "grep"],
+  "allowedTools": ["read", "grep", "glob", "code"],
+  "toolsSettings": {
+    "write": {
+      "allowedPaths": ["./tests/**", "./reports/**", "./artifacts/**"],
+      "deniedPaths": ["./.env", "./config/config.yaml", "./**/*secret*", "./**/*credential*"]
+    },
+    "shell": {
+      "allowedCommands": [
+        "python3 -m pytest*",
+        "pytest*",
+        "appium*",
+        "adb devices",
+        "adb shell*",
+        "git status",
+        "git diff*"
+      ],
+      "autoAllowReadonly": true
+    }
+  }
+}
