@@ -148,6 +148,51 @@ class AppiumDriver:
         w, h = self.window_size()
         self.driver.swipe(w // 2, int(h * 0.2), w // 2, int(h * 0.8), duration_ms)
 
+    # ------------------------------------------------------------------
+    # 条件等待(替代 time.sleep 死等)—— 移动端没有干净的 network-idle 信号,
+    # 但可以轮询"界面是否已到达期望状态",这比按秒死等更稳、更快。
+    # ------------------------------------------------------------------
+    def wait_until(self, predicate, timeout_s: float = 10.0, interval_s: float = 0.5) -> bool:
+        """轮询 predicate() 直到为真或超时。predicate 无参、返回 bool。
+
+        用法: app.wait_until(lambda: "我的钱包" in app.find_texts())
+        :return: 期望在超时内达成返回 True,否则 False(调用方据此断言/兜底)。
+        """
+        import time as _t
+
+        deadline = _t.time() + timeout_s
+        while _t.time() < deadline:
+            try:
+                if predicate():
+                    return True
+            except Exception:
+                pass  # 界面切换瞬间取属性可能抛异常,吞掉继续轮询
+            _t.sleep(interval_s)
+        try:
+            return bool(predicate())
+        except Exception:
+            return False
+
+    def wait_for_text(self, text: str, timeout_s: float = 10.0, exact: bool = False) -> bool:
+        """等待某文本在界面出现(替代'点完 sleep(3) 再断言')。"""
+        def _present() -> bool:
+            texts = self.find_texts()
+            return (text in texts) if exact else any(text in t for t in texts)
+
+        return self.wait_until(_present, timeout_s=timeout_s)
+
+    def wait_for_activity_change(self, before: str, timeout_s: float = 10.0) -> str:
+        """等待 Activity 从 before 变化(替代点击跳转后 sleep 死等)。返回当前 Activity。"""
+        self.wait_until(lambda: self.current_activity() != before, timeout_s=timeout_s)
+        return self.current_activity()
+
+    def tap_text_and_wait(self, text: str, wait_text: str, exact: bool = False,
+                          timeout_s: float = 10.0) -> bool:
+        """点击 text,并等待 wait_text 出现,两步都成功才返回 True(点击+条件等待合一)。"""
+        if not self.tap_text(text, exact=exact):
+            return False
+        return self.wait_for_text(wait_text, timeout_s=timeout_s)
+
     def _page_source_safe(self, retries: int = 2) -> str:
         """获取 page_source,对偶发异常重试。"""
         last = ""
